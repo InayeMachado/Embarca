@@ -1,0 +1,20 @@
+COMO RODAR NO SEU COMPUTADOR
+1) Crie o arquivo .env nesta pasta (copie o .env.example e troque a senha)
+2) No terminal, nesta pasta: npm install
+3) npm run seed
+4) npm start
+5) Abra http://localhost:3000
+
+COMO PUBLICAR NO RENDER (resumo)
+- Suba esta pasta para um repositorio no GitHub (sem node_modules e sem .env)
+- No Render: crie um PostgreSQL (Free) e um Web Service ligado ao repositorio
+- Build Command: npm install     Start Command: npm run setup && npm start
+- Variaveis: DATABASE_URL (Internal Database URL), JWT_SECRET, SEED_SENHA (opcional)
+- Para gerar os 5 mil registros na nuvem, no seu computador, nesta pasta:
+    npm install
+    set DATABASE_URL=<External Database URL do Render>
+    npm run popular
+
+BANCO
+Na pasta "banco": gerar_dados_5k.sql (mais de 5 mil linhas por tabela) e limpar_dados_ficticios.sql.
+Logins de teste (senha 123456, ou a de SEED_SENHA): admin@teste.com, lider@teste.com, maria@teste.com, joao@teste.com
