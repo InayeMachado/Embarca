@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ônibus da turma</title>
+<style>
+[hidden]{display:none !important}
+:root{--bg:#070b14;--panel:#0e1627;--panel2:#131e35;--line:#22325a;--ink:#e8eefb;--muted:#8d9cb9;--blue:#2f7bff;--blue2:#6aa5ff;--ok:#2ecc8f;--warn:#f0b44c;--bad:#ff6b6b}
+*{box-sizing:border-box;scrollbar-color:#2a3b66 #070b14}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Tahoma,Verdana,sans-serif}
+header.top{background:linear-gradient(90deg,#060b18,#0d2150);padding:12px 20px;display:flex;align-items:center;gap:16px;border-bottom:2px solid var(--blue)}
+header.top h1{margin:0;font-size:20px;flex:1;letter-spacing:.02em}
+#who{font-weight:600;color:var(--blue2)}
+main{max-width:1280px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:17px}
+.card h3{margin:16px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#0a1222;color:var(--ink);max-width:100%}
+input::placeholder{color:#5d6d8c}
+select option{background:#0a1222;color:var(--ink)}
+input[type=checkbox]{accent-color:var(--blue)}
+button{font:inherit;font-weight:600;padding:8px 14px;border:1.5px solid var(--blue2);background:transparent;color:var(--blue2);border-radius:6px;cursor:pointer}
+button:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue2);outline-offset:1px}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button.main:hover{background:#4a8dff;border-color:#4a8dff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+#login{max-width:620px;margin:20px auto}
+#app{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){#app{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--panel2);color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+.empty{color:var(--muted);font-style:italic;padding:6px 0}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid}
+.b-LIBERADO{color:var(--ok);border-color:var(--ok)}.b-EM_AULA{color:var(--warn);border-color:var(--warn)}.b-NAO_VAI{color:var(--bad);border-color:var(--bad)}
+.situ{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.situ button{padding:12px 6px}
+.s-ok{border-color:var(--ok);color:var(--ok)}.s-ok:hover{background:var(--ok);border-color:var(--ok);color:#04130c}
+.s-aula{border-color:var(--warn);color:var(--warn)}.s-aula:hover{background:var(--warn);border-color:var(--warn);color:#1a1100}
+.s-nao{border-color:var(--bad);color:var(--bad)}.s-nao:hover{background:var(--bad);border-color:var(--bad);color:#1a0505}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.big{border:2px solid var(--blue)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ind{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:10px;padding:14px}
+.ind small{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ind b{display:block;font-size:34px;line-height:1.1;margin:6px 0 8px}
+.ind p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.bar{height:8px;background:#0a1222;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2))}
+.mot{display:grid;grid-template-columns:170px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.mot .bar{height:14px}
+.log{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.entry{border-left:4px solid var(--ok);background:var(--panel2);padding:8px 10px;margin:0 0 10px;border-radius:0 6px 6px 0}
+.entry.bad{border-color:var(--bad);background:#1f1424}
+.entry .st{font-weight:700}
+.entry pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px/1.4 Consolas,monospace;max-height:170px;overflow:auto;color:#c9d6ee}
+.sql{margin-top:8px;font-size:12px;color:var(--muted)}
+.sql code{display:block;background:#050a14;color:#9fd0ff;border:1px solid var(--line);padding:6px 8px;border-radius:6px;margin:4px 0;font:12px Consolas,monospace;white-space:pre-wrap}
+.sql button{padding:3px 8px;font-size:12px}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}
+.demo{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:14px;font-weight:600}
+.demo input{padding:0}
+#app.sem-log{grid-template-columns:1fr;max-width:900px;margin:0 auto}
+#app.sem-log .log{display:none}
+.msg-bad{color:var(--bad);font-weight:600}.msg-ok{color:var(--ok);font-weight:600}
+@media(max-width:600px){.mot{grid-template-columns:110px 1fr 70px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ônibus da turma</h1>
+  <label id="demo-wrap" class="demo" hidden><input type="checkbox" id="demo"> Modo demonstração</label>
+  <span id="who"></span>
+  <button id="sair" hidden>Sair</button>
+</header>
+<main>
+
+<section id="login" class="card">
+  <h2>Entrar</h2>
+  <form id="lg-form">
+    <div class="row">
+      <div><label for="lg-email">Email</label><input id="lg-email" type="email" autocomplete="username" required></div>
+      <div><label for="lg-senha">Senha</label><input id="lg-senha" type="password" autocomplete="current-password" required></div>
+      <button class="main" type="submit">Entrar</button>
+    </div>
+  </form>
+  <h3>Primeiro acesso? Crie sua conta de estudante</h3>
+  <form id="rg-form">
+    <div class="row">
+      <div><label for="rg-nome">Nome</label><input id="rg-nome" required></div>
+      <div><label for="rg-mat">Matrícula</label><input id="rg-mat" size="10" required></div>
+      <div><label for="rg-email">Email</label><input id="rg-email" type="email" required></div>
+      <div><label for="rg-senha">Senha (mín. 6)</label><input id="rg-senha" type="password" size="10" minlength="6" autocomplete="new-password" required></div>
+      <button type="submit">Criar conta</button>
+    </div>
+  </form>
+  <p id="msg" class="hint" role="status" style="margin-top:12px"></p>
+</section>
+
+<div id="app" hidden>
+  <div>
+    <section class="card">
+      <h2>Viagem</h2>
+      <div class="row">
+        <select id="viagem" aria-label="Viagem selecionada"></select>
+        <button id="v-recarregar">Recarregar</button>
+      </div>
+      <p class="hint" id="v-info"></p>
+    </section>
+
+    <section class="card" id="p-admin" hidden>
+      <h2>Painel do admin</h2>
+      <h3>Cadastrar ônibus</h3>
+      <div class="row">
+        <div><label for="on-id">Identificação</label><input id="on-id" placeholder="Ônibus 02"></div>
+        <div><label for="on-dest">Destino</label><input id="on-dest" placeholder="Xanxerê"></div>
+        <button id="on-ok" class="main">Cadastrar</button>
+      </div>
+      <div class="tw" id="onibus-tab" style="margin-top:10px"></div>
+      <h3>Usuários e perfis</h3>
+      <div class="row"><div><label for="adm-busca">Buscar usuário</label><input id="adm-busca" placeholder="nome ou email" autocomplete="off"></div></div>
+      <div class="tw" id="est-tab" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card" id="p-dash" hidden>
+      <h2>Dashboard de indicadores</h2>
+      <div class="row"><button id="ind-ok" class="main">Atualizar indicadores</button></div>
+      <p class="hint">Cada indicador vem de um endpoint da API. Na coluna da direita aparece a consulta SQL usada (botão Copiar SQL) para conferir no DBeaver.</p>
+      <div class="dash" id="ind-kpis" style="margin-top:12px"></div>
+      <h3>Alunos sem resposta (viagem selecionada)</h3>
+      <div id="ind-sem"></div>
+      <h3>Motivos de ausência (todas as viagens)</h3>
+      <div id="ind-mot"></div>
+    </section>
+
+    <section class="card" id="p-aluno" hidden>
+      <h2>Minha resposta</h2>
+      <p class="hint">Informe sua situação nesta viagem. A resposta mais recente é a que vale.</p>
+      <div class="situ">
+        <button class="s-ok" data-s="LIBERADO">Estou liberado</button>
+        <button class="s-aula" data-s="EM_AULA">Ainda em aula</button>
+        <button class="s-nao" id="btn-nao">Não vou</button>
+      </div>
+      <div id="motivo-box" hidden style="margin-top:10px">
+        <label for="motivo">Por que você não vai? (opcional)</label>
+        <div class="row">
+          <input id="motivo" placeholder="Ex.: Transporte próprio" size="30">
+          <button class="s-nao" id="nao-ok" type="button">Confirmar que não vou</button>
+          <button id="nao-cancel" type="button">Cancelar</button>
+        </div>
+      </div>
+      <h3>Minhas respostas</h3>
+      <div class="tw" id="minhas"></div>
+    </section>
+
+    <section class="card" id="p-lider" hidden>
+      <h2>Painel do líder</h2>
+      <h3>Criar viagem</h3>
+      <div class="row">
+        <div><label for="nv-onibus">Ônibus</label><select id="nv-onibus"></select></div>
+        <div><label for="nv-data">Data</label><input id="nv-data" type="date"></div>
+        <div><label for="nv-ab">Abre confirmação</label><input id="nv-ab" type="time" value="21:30"></div>
+        <div><label for="nv-lim">Horário limite</label><input id="nv-lim" type="time" value="22:15"></div>
+        <button id="nv-ok" class="main">Criar viagem</button>
+      </div>
+      <h3>Passageiros e embarque (da viagem selecionada)</h3>
+      <div class="row">
+        <div><label for="est-busca">Buscar aluno</label><input id="est-busca" placeholder="nome ou email" size="16" autocomplete="off"></div>
+        <div><label for="est-sel">Estudante</label><select id="est-sel"></select></div>
+        <button id="add-pass">Adicionar à viagem</button>
+        <button id="add-emb">Registrar embarque</button>
+        <button id="saida">Registrar saída agora</button>
+      </div>
+      <h3>Situação da viagem</h3>
+      <div class="row"><button id="resumo-ok" class="main">Atualizar resumo</button></div>
+      <div class="cards" id="kpis" style="margin-top:10px"></div>
+      <h3>Ainda sem resposta</h3>
+      <div id="pend"></div>
+      <h3>Respostas recebidas</h3>
+      <div class="tw" id="resp"></div>
+      <h3>Quem embarcou</h3>
+      <div class="tw" id="emb"></div>
+      </section>
+  </div>
+
+  <aside class="card log">
+    <h2>O que a API respondeu</h2>
+    <p class="hint">Cada ação aparece aqui. Depois de uma ação que grava dados, rode o SQL sugerido no DBeaver para ver a linha na tabela.</p>
+    <div id="log"></div>
+  </aside>
+</div>
+</main>
+
+<script>
+let token = null, me = null, viagens = [], onibus = [], estudantes = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dt = v => v ? new Date(v).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}) : '-';
+const dia = v => v ? new Date(v).toLocaleDateString('pt-BR') : '-';
+const NOME = {LIBERADO:'Liberado', EM_AULA:'Em aula', NAO_VAI:'Não vai'};
+const STATUS = {200:'OK',201:'Criado',204:'Removido',400:'Dado inválido',401:'Sem login',403:'Sem permissão',404:'Não encontrado',409:'Já existe'};
+const SQL = {
+  est: 'SELECT id_estudante, nome, email, perfil, senha_hash FROM estudantes;',
+  onibus: 'SELECT * FROM onibus;',
+  viagens: 'SELECT * FROM viagens;',
+  pass: 'SELECT ve.id_viagem, e.nome FROM viagem_estudantes ve\nJOIN estudantes e ON e.id_estudante = ve.id_estudante;',
+  conf: 'SELECT e.nome, c.situacao, c.motivo_ausencia, c.data_resposta\nFROM confirmacoes c JOIN estudantes e ON e.id_estudante = c.id_estudante;',
+  emb: 'SELECT e.nome, em.horario_embarque FROM embarques em\nJOIN estudantes e ON e.id_estudante = em.id_estudante;'
+};
+
+function copiar(btn) {
+  navigator.clipboard.writeText(btn.dataset.sql).then(() => { btn.textContent = 'Copiado'; setTimeout(() => btn.textContent = 'Copiar SQL', 1500); });
+}
+
+function logIt(method, path, status, body, data, sql, target) {
+  const ok = status >= 200 && status < 300;
+  const b = body ? JSON.parse(JSON.stringify(body)) : null;
+  if (b && b.senha) b.senha = '******';
+  const el = document.createElement('div');
+  el.className = 'entry' + (ok ? '' : ' bad');
+  el.innerHTML = `<b>${esc(method)} ${esc(path)}</b> <span class="st">${status || 'sem resposta'}</span> ${esc(STATUS[status] || '')}` +
+    (b ? `<pre>Enviado: ${esc(JSON.stringify(b, null, 2))}</pre>` : '') +
+    (data ? `<pre>Resposta: ${esc(JSON.stringify(data, null, 2))}</pre>` : '') +
+    (ok && sql ? `<div class="sql">Confira no DBeaver:<code>${esc(sql)}</code><button data-sql="${esc(sql)}" onclick="copiar(this)">Copiar SQL</button></div>` : '');
+  const box = $(target || 'log');
+  box.prepend(el);
+}
+
+async function api(method, path, body, opts = {}) {
+  const init = {method, headers: {}};
+  if (token) init.headers.Authorization = 'Bearer ' + token;
+  if (body) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
+  let status = 0, data = null;
+  try {
+    const r = await fetch(path, init);
+    status = r.status;
+    const t = await r.text();
+    data = t ? JSON.parse(t) : null;
+  } catch (e) {
+    data = {erro: 'Não consegui falar com a API. Ela está rodando (npm start)?'};
+  }
+  const ok = status >= 200 && status < 300;
+  let sql = opts.sql, mostrado = data;
+  if (data && data.consulta_sql) { sql = data.consulta_sql; mostrado = {...data}; delete mostrado.consulta_sql; }
+  if (status === 401 && token && !opts.silent) { sair('Sua sessão expirou. Entre novamente.'); return {ok, status, data}; }
+  if (!opts.silent && (!opts.quiet || !ok)) logIt(method, path, status, body, mostrado, sql, opts.target);
+  return {ok, status, data};
+}
+
+function tabela(linhas, cols, vazio) {
+  if (!linhas || !linhas.length) return `<div class="empty">${vazio}</div>`;
+  return '<table><thead><tr>' + cols.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' +
+    linhas.map(l => '<tr>' + cols.map(c => `<td>${c[1](l)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+}
+const badge = s => `<span class="badge b-${esc(s)}">${esc(NOME[s] || s)}</span>`;
+
+/* ---------- entrar ---------- */
+function msg(texto, ok) { const m = $('msg'); m.textContent = texto || ''; m.className = 'hint ' + (ok ? 'msg-ok' : 'msg-bad'); }
+function lerToken(t) {
+  try {
+    const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return p.exp * 1000 > Date.now() ? {id: p.id, perfil: p.perfil, nome: ''} : null;
+  } catch (e) { return null; }
+}
+async function entrar(email, senha) {
+  msg('');
+  const r = await api('POST', '/auth/login', {email, senha}, {silent: true});
+  if (!r.ok) return msg(r.data && r.data.erro ? r.data.erro : 'Não foi possível entrar.', false);
+  await abrirSessao(r.data.token);
+}
+async function abrirSessao(t) {
+  const s = lerToken(t);
+  if (!s) return;
+  token = t; me = s;
+  sessionStorage.setItem('token', t);
+  const u = await api('GET', '/estudantes/' + me.id, null, {quiet: true});
+  if (u.ok) me.nome = u.data.nome;
+  iniciar();
+}
+async function iniciar() {
+  $('login').hidden = true; $('app').hidden = false; $('sair').hidden = false;
+  $('lg-senha').value = '';
+  $('log').innerHTML = '';
+  fecharMotivo();
+  $('who').textContent = `${me.nome} (${me.perfil.toLowerCase()})`;
+  const lider = me.perfil !== 'ESTUDANTE';
+  $('p-aluno').hidden = lider;
+  $('p-lider').hidden = !lider;
+  $('p-dash').hidden = !lider;
+  $('p-admin').hidden = me.perfil !== 'ADMIN';
+  $('demo-wrap').hidden = false;
+  const g = sessionStorage.getItem('demo');
+  $('demo').checked = g === null ? lider : g === '1';
+  aplicarDemo();
+  $('nv-data').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  await Promise.all([carregarViagens(), lider ? carregarOnibus() : 0, lider ? carregarEstudantes() : 0]);
+  if (!me) return;
+  atualizarTudo();
+}
+function aplicarDemo() { $('app').classList.toggle('sem-log', !$('demo').checked); }
+function sair(aviso) {
+  token = me = null;
+  sessionStorage.clear();
+  $('app').hidden = true; $('login').hidden = false; $('sair').hidden = true; $('demo-wrap').hidden = true; $('who').textContent = '';
+  msg(aviso || '', false);
+}
+function restaurar() {
+  const t = sessionStorage.getItem('token');
+  if (t && lerToken(t)) abrirSessao(t); else sessionStorage.clear();
+}
+
+/* ---------- carregar listas ---------- */
+async function carregarViagens() {
+  const atual = $('viagem').value;
+  const r = await api('GET', me.perfil === 'ESTUDANTE' ? '/viagens/minhas' : '/viagens', null, {quiet: true});
+  if (!me) return;
+  viagens = r.ok ? r.data : [];
+  $('viagem').innerHTML = viagens.length
+    ? viagens.map(v => `<option value="${v.id_viagem}">Viagem ${v.id_viagem} · ${dia(v.data_viagem)} · limite ${dt(v.horario_limite).slice(-5)}</option>`).join('')
+    : '<option value="">Nenhuma viagem cadastrada</option>';
+  if (atual && viagens.some(v => v.id_viagem == atual)) $('viagem').value = atual;
+  infoViagem();
+}
+function infoViagem() {
+  const v = viagens.find(x => x.id_viagem == $('viagem').value);
+  $('v-info').textContent = v ? `Confirmações abrem ${dt(v.abertura_confirmacao)}. Saída real: ${v.saida_real ? dt(v.saida_real) : 'ainda não registrada'}.` : (me && me.perfil === 'ESTUDANTE' ? 'Você ainda não está em nenhuma viagem. Peça ao líder para incluir você.' : 'Crie uma viagem no painel do líder.');
+}
+async function carregarOnibus() {
+  const r = await api('GET', '/onibus', null, {quiet: true});
+  onibus = r.ok ? r.data : [];
+  $('nv-onibus').innerHTML = onibus.map(o => `<option value="${o.id_onibus}">${esc(o.identificacao)} → ${esc(o.destino)}</option>`).join('') || '<option value="">Cadastre um ônibus</option>';
+  $('onibus-tab').innerHTML = tabela(onibus, [['Id', o => o.id_onibus], ['Ônibus', o => esc(o.identificacao)], ['Destino', o => esc(o.destino)]], 'Nenhum ônibus cadastrado.');
+}
+async function carregarEstudantes() {
+  const r = await api('GET', '/estudantes', null, {quiet: true});
+  if (!me) return;
+  estudantes = r.ok ? r.data : [];
+  montarEstSel(); montarEstTab();
+}
+const acha = (lista, termo) => { const t = termo.trim().toLowerCase(); return t ? lista.filter(e => (e.nome + ' ' + e.email).toLowerCase().includes(t)) : lista; };
+function montarEstSel() {
+  const r = acha(estudantes, $('est-busca').value).slice(0, 100);
+  $('est-sel').innerHTML = r.length ? r.map(e => `<option value="${e.id_estudante}">${esc(e.nome)} · ${esc(e.email)}</option>`).join('') : '<option value="">Nenhum aluno encontrado</option>';
+}
+function montarEstTab() {
+  if (!me || me.perfil !== 'ADMIN') return;
+  const lista = acha(estudantes, $('adm-busca').value).sort((a, b) => (a.perfil === 'ESTUDANTE') - (b.perfil === 'ESTUDANTE'));
+  const ver = lista.slice(0, 50);
+  $('est-tab').innerHTML = tabela(ver, [['Id', e => e.id_estudante], ['Nome', e => esc(e.nome)], ['Email', e => esc(e.email)],
+    ['Perfil', e => `<select data-perfil="${e.id_estudante}">${['ESTUDANTE', 'LIDER', 'ADMIN'].map(p => `<option${p === e.perfil ? ' selected' : ''}>${p}</option>`).join('')}</select>`]], 'Nenhum usuário encontrado.') +
+    `<p class="hint">Mostrando ${ver.length} de ${lista.length}. Use a busca para achar outros.</p>`;
+}
+
+/* ---------- aluno ---------- */
+async function minhas() {
+  const r = await api('GET', '/confirmacoes/minhas', null, {quiet: true});
+  $('minhas').innerHTML = tabela(r.ok ? r.data : [], [['Viagem', c => c.id_viagem], ['Situação', c => badge(c.situacao)], ['Motivo', c => esc(c.motivo_ausencia || '-')], ['Quando', c => dt(c.data_resposta)]], 'Você ainda não respondeu nenhuma viagem.');
+}
+async function responder(situacao) {
+  const v = $('viagem').value;
+  if (!v) return alert('Não há viagem selecionada.');
+  const body = {situacao};
+  if (situacao === 'NAO_VAI') body.motivo_ausencia = $('motivo').value.trim() || null;
+  const r = await api('POST', `/viagens/${v}/confirmacoes`, body, {sql: SQL.conf});
+  if (r.ok) atualizarTudo();
+  return r.ok;
+}
+function fecharMotivo() { $('motivo-box').hidden = true; $('motivo').value = ''; }
+
+/* ---------- líder ---------- */
+async function resumo(quiet) {
+  const v = $('viagem').value;
+  if (!v || me.perfil === 'ESTUDANTE') return;
+  const [r, p, c, e] = await Promise.all([
+    api('GET', `/viagens/${v}/resumo`, null, {quiet}),
+    api('GET', `/viagens/${v}/pendentes`, null, {quiet}),
+    api('GET', `/viagens/${v}/confirmacoes`, null, {quiet: true}),
+    api('GET', `/viagens/${v}/embarques`, null, {quiet: true})
+  ]);
+  const k = r.ok ? r.data : null;
+  $('kpis').innerHTML = k ? [['Previstos', k.previstos], ['Responderam', k.responderam], ['Liberados', k.liberados], ['Em aula', k.em_aula], ['Não vão', k.nao_vao], ['Sem resposta', k.sem_resposta]]
+    .map(x => `<div class="kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('') + `<div class="kpi big"><b>${k.taxa_confirmacao}%</b><span>Taxa de confirmação</span></div>` : '';
+  $('pend').innerHTML = p.ok && p.data.length ? p.data.map(x => `<span class="badge b-EM_AULA">${esc(x.nome)}</span> `).join('') : '<div class="empty">Ninguém pendente.</div>';
+  $('resp').innerHTML = tabela(c.ok ? c.data : [], [['Aluno', x => esc(x.nome)], ['Situação', x => badge(x.situacao)], ['Motivo', x => esc(x.motivo_ausencia || '-')], ['Quando', x => dt(x.data_resposta)]], 'Nenhuma resposta ainda.');
+  $('emb').innerHTML = tabela(e.ok ? e.data : [], [['Aluno', x => esc(x.nome)], ['Embarcou às', x => dt(x.horario_embarque)]], 'Ninguém embarcou ainda.');
+}
+async function criarViagem() {
+  const d = $('nv-data').value;
+  const body = {id_onibus: $('nv-onibus').value, data_viagem: d, abertura_confirmacao: `${d}T${$('nv-ab').value}:00`, horario_limite: `${d}T${$('nv-lim').value}:00`};
+  const r = await api('POST', '/viagens', body, {sql: SQL.viagens});
+  if (r.ok) { await carregarViagens(); $('viagem').value = r.data.id_viagem; infoViagem(); atualizarTudo(); }
+}
+async function acaoEstudante(tipo) {
+  const v = $('viagem').value, id = $('est-sel').value;
+  if (!v || !id) return alert('Selecione a viagem e o estudante.');
+  const r = tipo === 'pass'
+    ? await api('POST', `/viagens/${v}/estudantes`, {id_estudante: Number(id)}, {sql: SQL.pass})
+    : await api('POST', `/viagens/${v}/embarques`, {id_estudante: Number(id)}, {sql: SQL.emb});
+  if (r.ok) resumo(true);
+}
+async function saida() {
+  const v = $('viagem').value;
+  if (!v) return;
+  const agora = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+  const r = await api('PUT', `/viagens/${v}`, {saida_real: agora}, {sql: 'SELECT id_viagem, horario_limite, saida_real FROM viagens;'});
+  if (r.ok) { await carregarViagens(); }
+}
+
+/* ---------- indicadores ---------- */
+async function indicadores(quiet) {
+  const v = $('viagem').value;
+  if (!v) { $('ind-kpis').innerHTML = '<div class="empty">Selecione uma viagem.</div>'; return; }
+  const eps = ['motivos-ausencia', 'tempo-medio-resposta', 'pontualidade', 'taxa-utilizacao/' + v, 'sem-resposta/' + v, 'taxa-confirmacao/' + v];
+  const R = {};
+  for (const e of eps) R[e.split('/')[0]] = await api('GET', '/indicadores/' + e, null, {quiet});
+  if (!me) return;
+  const val = (k, f) => R[k].ok ? R[k].data[f] : null;
+  const card = (titulo, valor, suf, pct, nota) => `<div class="ind"><small>${titulo}</small><b>${valor === null || valor === undefined ? '-' : valor + suf}</b>` +
+    (pct === null || pct === undefined ? '' : `<div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`) + `<p>${nota}</p></div>`;
+  const tc = val('taxa-confirmacao', 'taxa_confirmacao'), tu = val('taxa-utilizacao', 'taxa_utilizacao'), pt = val('pontualidade', 'percentual_pontualidade'),
+        tm = val('tempo-medio-resposta', 'tempo_medio_minutos'), sr = val('sem-resposta', 'quantidade');
+  $('ind-kpis').innerHTML = [
+    card('1 · Taxa de confirmação', tc, '%', tc, 'Respondentes ÷ previstos (viagem selecionada)'),
+    card('2 · Sem resposta', sr, '', null, 'Alunos que ainda precisam ser contatados'),
+    card('3 · Taxa de utilização', tu, '%', tu, 'Embarcados ÷ previstos (viagem selecionada)'),
+    card('4 · Pontualidade', pt, '%', pt, 'Viagens que saíram no horário (todas)'),
+    card('5 · Tempo médio de resposta', tm, ' min', null, 'Da abertura à primeira resposta (todas)')
+  ].join('');
+  const sem = R['sem-resposta'].ok ? R['sem-resposta'].data.alunos : [];
+  $('ind-sem').innerHTML = sem.length ? sem.map(a => `<span class="badge b-EM_AULA">${esc(a.nome)}</span> `).join('') : '<div class="empty">Ninguém pendente.</div>';
+  const mot = R['motivos-ausencia'].ok ? R['motivos-ausencia'].data.motivos : [];
+  $('ind-mot').innerHTML = mot.length ? mot.map(m => `<div class="mot"><span>${esc(m.motivo)}</span><div class="bar"><i style="width:${m.percentual}%"></i></div><span>${m.quantidade} · ${m.percentual}%</span></div>`).join('') : '<div class="empty">Sem ausências registradas.</div>';
+}
+
+/* ---------- admin ---------- */
+async function criarOnibus() {
+  const r = await api('POST', '/onibus', {identificacao: $('on-id').value.trim(), destino: $('on-dest').value.trim()}, {sql: SQL.onibus});
+  if (r.ok) { $('on-id').value = ''; $('on-dest').value = ''; carregarOnibus(); }
+}
+async function mudarPerfil(id, perfil) {
+  const r = await api('PATCH', `/estudantes/${id}/perfil`, {perfil}, {sql: SQL.est});
+  if (r.ok) { const x = estudantes.find(e => e.id_estudante == id); if (x) x.perfil = perfil; }
+  montarEstTab();
+}
+
+function atualizarTudo() { minhas(); resumo(true); if (me && me.perfil !== 'ESTUDANTE') indicadores(true); }
+
+/* ---------- eventos ---------- */
+$('lg-form').onsubmit = e => { e.preventDefault(); entrar($('lg-email').value.trim(), $('lg-senha').value); };
+$('rg-form').onsubmit = async e => {
+  e.preventDefault(); msg('');
+  const body = {nome: $('rg-nome').value.trim(), matricula: $('rg-mat').value.trim(), email: $('rg-email').value.trim(), senha: $('rg-senha').value};
+  const r = await api('POST', '/auth/register', body, {silent: true});
+  if (!r.ok) return msg(r.data && r.data.erro ? r.data.erro : 'Não foi possível criar a conta.', false);
+  msg('Conta criada! Entre com seu email e senha.', true);
+  $('lg-email').value = body.email; $('lg-senha').value = ''; $('rg-form').reset();
+};
+$('sair').onclick = () => sair();
+$('demo').onchange = () => { sessionStorage.setItem('demo', $('demo').checked ? '1' : '0'); aplicarDemo(); };
+$('viagem').onchange = () => { infoViagem(); atualizarTudo(); };
+$('v-recarregar').onclick = async () => { await carregarViagens(); atualizarTudo(); };
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { fecharMotivo(); responder(b.dataset.s); });
+$('btn-nao').onclick = () => { $('motivo-box').hidden = false; $('motivo').focus(); };
+$('nao-cancel').onclick = fecharMotivo;
+$('nao-ok').onclick = async () => { if (await responder('NAO_VAI')) fecharMotivo(); };
+$('nv-ok').onclick = criarViagem;
+$('add-pass').onclick = () => acaoEstudante('pass');
+$('add-emb').onclick = () => acaoEstudante('emb');
+$('saida').onclick = saida;
+$('resumo-ok').onclick = () => resumo(false);
+$('on-ok').onclick = criarOnibus;
+$('ind-ok').onclick = () => indicadores(false);
+$('est-busca').oninput = montarEstSel;
+$('adm-busca').oninput = montarEstTab;
+$('est-tab').onchange = e => { if (e.target.dataset.perfil) mudarPerfil(e.target.dataset.perfil, e.target.value); };
+restaurar();
+</script>
+</body>
+</html>
